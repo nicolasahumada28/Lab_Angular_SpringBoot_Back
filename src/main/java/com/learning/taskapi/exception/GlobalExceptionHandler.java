@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
@@ -82,5 +83,27 @@ public class GlobalExceptionHandler {
               .status(HttpStatus.NOT_FOUND)
               .body(response);
 
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleUserAlreadyExists(UserAlreadyExistsException ex) {
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("timestamp", LocalDateTime.now().toString());
+        response.put("status", String.valueOf(HttpStatus.CONFLICT.value()));
+        response.put("error", "Conflict");
+        response.put("message", ex.getMessage());
+        return response;
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Map<String, String> handleInvalidCredentials(InvalidCredentialsException ex){
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("timestamp", LocalDateTime.now().toString());
+        response.put("status", String.valueOf(HttpStatus.UNAUTHORIZED.value()));
+        response.put("error", "Unauthorized");
+        response.put("message", ex.getMessage());
+        return response;
     }
 }
